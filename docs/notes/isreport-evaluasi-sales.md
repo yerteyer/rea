@@ -32,8 +32,10 @@ kerangka filter yang mengirim parameter ke `report.php`.
 - **Tombol "export":** membangun URL `<report-type>.php?<semua-filter>` lalu redirect
   (lihat `getFilters()` + `#export-btn`).
 - **Datetimepicker:** `startView:2, minView:2` (pilih bulan), `weekStart:1`.
-  Format tanggal yang diterima origin: **`YYYY-MM-DD`** (mis. `2026-12-08`).
-  `dd-mm-yyyy` menghasilkan output identik; `mm/dd/yyyy` ditolak (balasan kosong).
+  **Format tanggal yang BENAR: `YYYYMMDD`** (mis. `20261208`), TANPA strip.
+  Format `YYYY-MM-DD` tetap balas 200 tetapi SALAH BACA rentang tanggal
+  (periode tampil rusak `2---1-2026`) sehingga data tidak lengkap / salah.
+  Selalu pakai `YYYYMMDD`.
 
 ### Parameter (query string ke report.php)
 
@@ -72,11 +74,12 @@ Baris ringkasan: **Total** dan **Average**. Catatan kaki aplikasi:
 - "Kolom PLU merupakan jumlah item produk yang terjual."
 - "Laporan ini hanya alat bantu saja. Untuk laporan yang valid gunakan Laporan dari IAS atau EIS."
 
-> **PENTING:** Pada endpoint publik ini, query tanggal apa pun mengembalikan
-> **Total = 0 / Average = 0**, dan periode tampil ter-mangle (mis. `2---1-2026`).
-> Artinya instance publik **tidak terhubung ke DB live** — angka sales riil
-> kemungkinan hanya tersedia dari jaringan internal (`192.168.x.x`).
-> Yang bisa dipantau publik = **struktur** aplikasi; **angka** kemungkinan selalu 0.
+> **PENTING (koreksi):** Tanpa filter member/PLU, laporan mengembalikan Total=0.
+> Dengan filter `kodeMember` dan/atau `kodePLU` DAN format tanggal `YYYYMMDD`,
+> laporan mengembalikan **angka riil yang sama dengan sistem internal**
+> (`192.168.235.124:8080`) — tervalidasi (mis. member KLLBO5 = Rp 6.094.850).
+> `kodePLU` = match PLU PERSIS (nol depan diabaikan; potongan kode = 0 hasil).
+> `jenisLaporan=2` menampilkan nama member. Gunakan itu untuk peta kode↔nama.
 
 ## 5. Peta Menu (modul aplikasi)
 
@@ -103,8 +106,8 @@ Baris ringkasan: **Total** dan **Average**. Catatan kaki aplikasi:
 
 ```bash
 curl -sS -G "https://bekicot.my.id/isreport/evaluasi-sales/report.php" \
-  --data-urlencode "tanggalMulai=YYYY-MM-DD" \
-  --data-urlencode "tanggalSelesai=YYYY-MM-DD" \
+  --data-urlencode "tanggalMulai=YYYYMMDD" \
+  --data-urlencode "tanggalSelesai=YYYYMMDD" \
   --data-urlencode "kodeOutlet=" \
   --data-urlencode "jenisMember=" \
   --data-urlencode "jenisLaporan=1"
@@ -123,4 +126,5 @@ Dipantau otomatis tiap pagi (scheduled task):
 
 | Tanggal | Perubahan terdeteksi |
 |---|---|
-| 2026-12-09 | Baseline awal dibuat. PHP 8.2 / XAMPP. Endpoint publik mengembalikan Total=0 (DB live tidak terhubung dari publik). |
+| 2026-12-09 | Baseline awal dibuat. PHP 8.2 / XAMPP. |
+| 2026-12-09 | KOREKSI: format tanggal yang benar `YYYYMMDD` (bukan `YYYY-MM-DD`). Dengan filter member/PLU, data riil keluar & cocok dgn sistem internal. kodePLU = exact match. jenisLaporan=2 = per member (ada nama). |
