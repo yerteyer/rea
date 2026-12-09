@@ -113,14 +113,39 @@ curl -sS -G "https://bekicot.my.id/isreport/evaluasi-sales/report.php" \
   --data-urlencode "jenisLaporan=1"
 ```
 
-Filter default yang dipakai pemantauan harian: **semua outlet**, **semua member**,
-`jenisLaporan=1`, periode = **H-1 (kemarin)**.
+## 6B. GRUP ACUAN (reference tetap — dikonfirmasi user "List A")
+
+Grup member & PLU tetap yang jadi acuan pemantauan ke depan. Tarik dengan
+`jenisLaporan=2` (per member, ada nama), format tanggal `YYYYMMDD`.
+
+**7 Member:**
+
+| Kode | Nama |
+|---|---|
+| 952942 | Andi. Sk (tk. Andi Sk) |
+| 99861 | Jefri Naldi (tk Allysa Jefri) |
+| 951825 | Surya (tk. Surya Indah) |
+| JP5563 | Nasril (tk Anas) |
+| KLLBO5 | Aman ( Tk Maju Jaya 88 ) |
+| GD7492 | Aroli Nazara |
+| 955107 | Indra Yadi (tk. Indra Tanjung) |
+
+**7 PLU (List A):** `0357410, 0357420, 1255490, 1600780, 1755330, 1658830, 1972710`
+
+```
+kodeMember=952942,99861,GD7492,KLLBO5,951825,JP5563,955107
+kodePLU=0357410,0357420,1255490,1600780,1755330,1658830,1972710
+```
+
+Validasi (periode 01–08 Des 2026): KLLBO5 (Aman) = Rp 6.094.850, Total grup
+Netto = Rp 68.024.550. Cocok dengan sistem internal `192.168.235.124:8080`.
 
 ## 7. Update Harian
 
-Dipantau otomatis tiap pagi (scheduled task):
+Dipantau otomatis tiap pagi (scheduled task), periode **bulan berjalan s/d H-1**:
 1. Struktur: ambil halaman form, deteksi perubahan menu / parameter / endpoint / versi PHP.
-2. Angka: query `report.php` untuk H-1 dengan filter default dan catat Total/Average.
+2. Angka grup acuan: query `report.php` `jenisLaporan=2` untuk 7 member + 7 PLU List A
+   (format tanggal `YYYYMMDD`), catat Netto per member + Total grup ke log.
 
 ### Log Perubahan
 
@@ -128,3 +153,4 @@ Dipantau otomatis tiap pagi (scheduled task):
 |---|---|
 | 2026-12-09 | Baseline awal dibuat. PHP 8.2 / XAMPP. |
 | 2026-12-09 | KOREKSI: format tanggal yang benar `YYYYMMDD` (bukan `YYYY-MM-DD`). Dengan filter member/PLU, data riil keluar & cocok dgn sistem internal. kodePLU = exact match. jenisLaporan=2 = per member (ada nama). |
+| 2026-12-09 | Grup acuan ditetapkan (List A): 7 member + 7 PLU. Pemantauan harian beralih ke grup ini, periode bulan berjalan s/d H-1. |
